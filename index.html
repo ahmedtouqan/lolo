@@ -92,12 +92,18 @@ section h2{font-size:clamp(1.7rem,6vw,2.6rem);margin-bottom:2rem}
 .sc h3{font:700 1.7rem 'Amiri',serif;color:var(--gold2)}
 .sc .ar{color:var(--blush);margin-bottom:1rem}
 .eq{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:26px;margin:.4rem 0 1rem}
-.eq i{width:4px;height:100%;border-radius:2px;background:linear-gradient(var(--gold2),#e0405f);transform-origin:bottom;animation:eq 1.3s ease-in-out infinite}
+.eq i{width:4px;height:100%;border-radius:2px;background:linear-gradient(var(--gold2),#e0405f);transform-origin:bottom;animation:eq 1.3s ease-in-out infinite;animation-play-state:paused}
+.playing .eq i,.playing .nt{animation-play-state:running}
 .eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.8s}.eq i:nth-child(4){animation-delay:-.2s}.eq i:nth-child(5){animation-delay:-.6s}
 @keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(.9)}}
-.nt{position:absolute;color:var(--gold);opacity:0;font-size:1.4rem;animation:up 6s ease-in infinite}
+.nt{position:absolute;color:var(--gold);opacity:0;font-size:1.4rem;animation:up 6s ease-in infinite;animation-play-state:paused}
 @keyframes up{0%{opacity:0;transform:translateY(0)}20%{opacity:.7}100%{opacity:0;transform:translateY(-140px) rotate(15deg)}}
-iframe{display:block;width:100%;height:152px;border:0;border-radius:14px;margin:1rem 0}
+.pl{display:flex;align-items:center;gap:1rem;direction:ltr;margin:1rem 0 .6rem}
+#pp{flex:none;width:60px;height:60px;border-radius:50%;font-size:1.2rem;color:#3a0813;background:linear-gradient(120deg,#f2deb0,#d9b878,#f7e9c4);box-shadow:0 8px 24px rgba(217,184,120,.4);transition:transform .2s}
+#pp:active{transform:scale(.92)}
+.pb{flex:1}
+#sk{width:100%;accent-color:#d9b878;height:24px}
+.tm{display:flex;justify-content:space-between;font:.85rem 'Tajawal',sans-serif;color:var(--blush)}
 .sc a{color:var(--gold2);font-size:.95rem;text-underline-offset:4px}
 .sub{max-width:28em;margin:0 auto 1.6rem;color:var(--blush)}
 
@@ -172,8 +178,8 @@ iframe{display:block;width:100%;height:152px;border:0;border-radius:14px;margin:
       <h3>هو الحب</h3>
       <div class="ar">عبدالله النابلسي</div>
       <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <div id="sp"></div>
-      <a id="spl" target="_blank" rel="noopener">إذا المشغّل ما اشتغل، افتحيها مباشرة على Spotify</a>
+      <div class="pl"><button id="pp" aria-label="تشغيل الأغنية">▶</button><div class="pb"><input type="range" id="sk" min="0" max="100" step="0.1" value="0" aria-label="موضع الأغنية"><div class="tm"><span id="te">0:00</span><span id="td">0:00</span></div></div></div><audio id="au" preload="auto" playsinline></audio>
+      <a id="spl" target="_blank" rel="noopener">ملف الأغنية ما اشتغل، افتحيها مباشرة على Spotify</a>
     </div>
     <p class="txt rv">كل ما تسمعيها، تذكري إنه في حدا قلبه بدق إلك.</p>
   </section>
@@ -200,7 +206,7 @@ iframe{display:block;width:100%;height:152px;border:0;border-radius:14px;margin:
 <script>
 /* ===== المحتوى: عدّل النصوص والأغنية من هون ===== */
 const C={
- song:{id:'3hZ1KwnZwZrDGcG63zjaTp',url:'https://open.spotify.com/track/3hZ1KwnZwZrDGcG63zjaTp?si=sniQPtiPTnacEFuirELyUA&utm_source=copy-link'},
+ song:{file:'song.mp3',id:'3hZ1KwnZwZrDGcG63zjaTp',url:'https://open.spotify.com/track/3hZ1KwnZwZrDGcG63zjaTp?si=sniQPtiPTnacEFuirELyUA&utm_source=copy-link'},
  letter:[
   'لولو، حبيت أساويلك إشي بسيط بتاريخ مميز وحلو زيك، وحبيت أهديكي هاد الإشي هون، لأنه للأسف مش معي ولا بحضني هلا. ولو بإيدي كنت جنبك وضميتك.',
   'بس بدي أحكيلك قديش إنتِ بتعنيلي كل شي بحياتي. أول ما دخلتيها حلّيتي أيامي وحلّيتي حياتي، وإنتِ أجمل إشي صار فيها. الله يخليلي إياكي.',
@@ -228,7 +234,15 @@ const paper=$('#paper');
 C.letter.forEach((t,i)=>{const p=document.createElement('p');p.className='rv';p.innerHTML=t;paper.appendChild(p)});
 paper.insertAdjacentHTML('beforeend',`<div class="sig rv">${C.sign}</div>`);
 $('#cards').innerHTML=C.cards.map((t,i)=>`<button class="card rv" style="--d:${(i%3)*.15}s" aria-pressed="false" aria-label="رسالة ${i+1}"><span class="in3"><span class="fr"><i>✦</i><b>${i+1}</b><small>المسي هون</small></span><span class="bk">${t}</span></span></button>`).join('');
-$('#sp').innerHTML=`<iframe title="هو الحب - عبدالله النابلسي" src="https://open.spotify.com/embed/track/${C.song.id}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+const au=$('#au'),pp=$('#pp'),sk=$('#sk'),sc=$('.sc'),fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+au.src=C.song.file;$('#spl').hidden=true;
+const ui=on=>{sc.classList.toggle('playing',on);pp.textContent=on?'❚❚':'▶';pp.setAttribute('aria-label',on?'إيقاف':'تشغيل الأغنية')};
+pp.onclick=()=>{au.paused?au.play().catch(()=>$('#spl').hidden=false):au.pause()};
+au.onplay=()=>ui(true);au.onpause=()=>ui(false);au.onended=()=>{au.currentTime=0;ui(false)};
+au.ontimeupdate=()=>{sk.value=au.duration?au.currentTime/au.duration*100:0;$('#te').textContent=fmt(au.currentTime)};
+au.onloadedmetadata=()=>$('#td').textContent=fmt(au.duration);
+sk.oninput=()=>{if(au.duration)au.currentTime=sk.value/100*au.duration};
+au.onerror=()=>$('#spl').hidden=false;
 $('#spl').href=C.song.url;
 
 /* particles */
